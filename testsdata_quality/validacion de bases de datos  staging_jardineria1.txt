@@ -1,0 +1,90 @@
+USE staging_jardineria1;
+
+DELETE FROM stg_oficina
+WHERE ciudad IS NULL OR ciudad = ''
+   OR codigo_postal IS NULL OR codigo_postal = '';
+
+
+SELECT * FROM stg_oficina;
+
+SELECT * FROM stg_empleado;
+SELECT * FROM stg_cliente;
+
+DELETE FROM stg_empleado
+WHERE nombre = '' OR apellido2 = '';
+
+DELETE FROM stg_cliente
+WHERE telefono = '' OR linea_direccion2 = '';
+
+
+
+-- Eliminar ciudades, teléfonos o códigos postales vacíos
+DELETE FROM stg_oficina
+WHERE ciudad IS NULL OR ciudad = ''
+   OR codigo_postal IS NULL OR codigo_postal = ''
+   OR telefono IS NULL OR telefono = '';
+
+
+-- Quitar empleados sin nombres básicos
+DELETE FROM stg_empleado
+WHERE nombre = '' OR apellido1 = '';
+
+ALTER TABLE stg_oficina
+MODIFY COLUMN ID_oficina INT NOT NULL;
+
+
+SELECT id_oficina
+FROM stg_oficina
+WHERE id_oficina REGEXP '[^0-9]';
+
+ALTER TABLE stg_oficina 
+MODIFY COLUMN id_oficina INT;
+
+ALTER TABLE stg_oficina 
+MODIFY COLUMN id_oficina INT NOT NULL;
+
+SELECT id_oficina 
+FROM stg_oficina
+WHERE id_oficina REGEXP '[^0-9]';
+
+ALTER TABLE stg_oficina
+ADD PRIMARY KEY (id_oficina);
+
+-- Validar que ID_oficina exista en la tabla OFICINA destino
+DELETE e
+FROM stg_empleado e
+LEFT JOIN stg_oficina o ON e.ID_oficina = o.ID_oficina
+WHERE o.ID_oficina IS NULL;
+
+ Crear nueva columna auto incremental
+ALTER TABLE stg_oficina
+ADD COLUMN id_temp INT NOT NULL AUTO_INCREMENT PRIMARY KEY FIRST;
+
+ALTER TABLE stg_oficina
+ADD COLUMN id_oficina_backup VARCHAR(50);
+
+UPDATE stg_oficina
+SET id_oficina_backup = id_oficina;
+
+ALTER TABLE stg_oficina
+DROP COLUMN id_oficina;
+
+ALTER TABLE stg_oficina
+CHANGE COLUMN id_temp id_oficina INT NOT NULL AUTO_INCREMENT;
+
+-- 1. Crear nueva columna auto incremental
+ALTER TABLE stg_empleado 
+ADD COLUMN id_temp INT NOT NULL AUTO_INCREMENT PRIMARY KEY FIRST;
+
+ALTER TABLE stg_empleado
+ADD COLUMN id_empleado_backup VARCHAR(50);
+
+UPDATE stg_empleado
+SET id_empleado_backup = id_empleado;
+
+ALTER TABLE stg_empleado
+DROP COLUMN id_empleado;
+
+ALTER TABLE stg_empleado
+CHANGE COLUMN id_temp id_empleado INT NOT NULL AUTO_INCREMENT;
+
